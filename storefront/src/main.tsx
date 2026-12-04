@@ -6,6 +6,7 @@ import { ProveedorCarrito } from './caracteristicas/carrito/CarritoContext';
 import { ProveedorSesion } from './caracteristicas/sesion/SesionContext';
 import { ProveedorAvisos } from './compartido/avisos/AvisosContext';
 import './index.css';
+import './tema-tienda.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -1,82 +1,67 @@
-// el encabezado que se ve en todas las pantallas.
 // los enlaces cambian según haya sesión o no, pero eso solo acomoda lo que se ve:
 // la protección de verdad la hace el servicio.
-import { useState } from 'react';
-import { Link, NavLink } from 'react-router';
+import { Link, NavLink, useLocation, useSearchParams } from 'react-router';
 import { useCarrito } from '../../caracteristicas/carrito/CarritoContext';
+import { listarCategorias } from '../../caracteristicas/catalogo/catalogoServicio';
 import { useSesion } from '../../caracteristicas/sesion/SesionContext';
-import { NOMBRE_TIENDA } from '../marca';
+import { useDatos } from '../hooks/useDatos';
 
 export function Encabezado() {
   const { usuario, cerrarSesion } = useSesion();
   const { cantidadPiezas } = useCarrito();
-
-  // en el celular el menú se abre y se cierra con un botón
-  const [menuAbierto, setMenuAbierto] = useState(false);
-
-  const cerrarMenu = () => setMenuAbierto(false);
+  const { pathname } = useLocation();
+  const [parametros] = useSearchParams();
+  const categorias = useDatos(listarCategorias, []);
+  const lista = categorias.resultado.tipo === 'listo' ? categorias.resultado.datos : [];
 
   const esCliente = usuario?.rol === 'CLIENTE';
+  const categoriaActual = pathname === '/productos' ? parametros.get('categoria') ?? '' : null;
 
   return (
     <header className="encabezado">
-      <div className="contenedor encabezado__barra">
-        <Link to="/" className="encabezado__marca" onClick={cerrarMenu}>
-          {NOMBRE_TIENDA}
+      <div className="encabezado__barra">
+        <Link to="/" className="encabezado__marca">
+          TIENDA EN LÍNEA
         </Link>
 
-        <button
-          className="encabezado__boton-menu"
-          aria-expanded={menuAbierto}
-          aria-controls="menu-principal"
-          onClick={() => setMenuAbierto((abierto) => !abierto)}
-        >
-          {menuAbierto ? 'Cerrar' : 'Menú'}
-        </button>
-
-        <nav
-          id="menu-principal"
-          className={menuAbierto ? 'encabezado__nav encabezado__nav--abierto' : 'encabezado__nav'}
-        >
-          <NavLink to="/productos" onClick={cerrarMenu}>Catálogo</NavLink>
-
-          {esCliente && (
-            <>
-              <NavLink to="/carrito" onClick={cerrarMenu}>
-                Carrito
-                {cantidadPiezas > 0 && (
-                  <span className="encabezado__contador" aria-label={`${cantidadPiezas} piezas`}>
-                    {cantidadPiezas}
-                  </span>
-                )}
-              </NavLink>
-              <NavLink to="/ordenes" onClick={cerrarMenu}>Mis órdenes</NavLink>
-            </>
-          )}
-
+        <div className="encabezado__acciones">
+          <Link to="/productos" className="encabezado__accion encabezado__buscar">
+            Buscar
+          </Link>
           {usuario ? (
-            <>
-              <span className="encabezado__saludo">Hola, {usuario.nombre.split(' ')[0]}</span>
-              <button
-                className="boton boton--secundario boton--pequeno"
-                onClick={() => {
-                  cerrarMenu();
-                  cerrarSesion();
-                }}
-              >
-                Salir
-              </button>
-            </>
+            <button className="encabezado__accion" onClick={cerrarSesion}>
+              {usuario.nombre.split(' ')[0]} · Salir
+            </button>
           ) : (
-            <>
-              <NavLink to="/entrar" onClick={cerrarMenu}>Entrar</NavLink>
-              <Link to="/registro" className="boton boton--pequeno" onClick={cerrarMenu}>
-                Crear cuenta
-              </Link>
-            </>
+            <Link to="/entrar" className="encabezado__accion">
+              Iniciar sesión
+            </Link>
           )}
-        </nav>
+          {esCliente && (
+            <NavLink to="/ordenes" className="encabezado__accion encabezado__ordenes">
+              Mis órdenes
+            </NavLink>
+          )}
+          <Link to={esCliente ? '/carrito' : '/entrar'} className="encabezado__accion">
+            Bolsa ({esCliente ? cantidadPiezas : 0})
+          </Link>
+        </div>
       </div>
+
+      <nav className="encabezado__nav" aria-label="Categorías">
+        <Link to="/productos" className={categoriaActual === '' ? 'active' : ''}>
+          Ver todo
+        </Link>
+        {lista.map((c) => (
+          <Link
+            key={c.id}
+            to={`/productos?categoria=${c.id}`}
+            className={categoriaActual === String(c.id) ? 'active' : ''}
+          >
+            {c.nombre}
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 }

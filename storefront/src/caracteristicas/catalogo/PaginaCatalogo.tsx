@@ -8,7 +8,7 @@ import { Campo } from '../../compartido/componentes/Campo';
 import { EstadoDatos } from '../../compartido/componentes/EstadoDatos';
 import { useDatos } from '../../compartido/hooks/useDatos';
 import { useTitulo } from '../../compartido/hooks/useTitulo';
-import { listarCategorias, listarProductos } from './catalogoServicio';
+import { listarProductos } from './catalogoServicio';
 import { ProductoTarjeta } from './ProductoTarjeta';
 
 // cada opción de orden se guarda en la URL como "campo-dirección"
@@ -36,8 +36,6 @@ export default function PaginaCatalogo() {
   const [minimoEscrito, setMinimoEscrito] = useState(minimo);
   const [maximoEscrito, setMaximoEscrito] = useState(maximo);
   const [errorPrecio, setErrorPrecio] = useState<string | null>(null);
-
-  const categorias = useDatos(listarCategorias, []);
 
   // el servicio no acepta valores vacíos, solo se mandan los filtros que hay
   const filtros: FiltrosProducto = {};
@@ -106,11 +104,9 @@ export default function PaginaCatalogo() {
     setParametros(nuevos);
   }
 
-  const listaCategorias = categorias.resultado.tipo === 'listo' ? categorias.resultado.datos : [];
-
   return (
-    <section className="contenedor pagina">
-      <h1 className="pagina__titulo">Catálogo</h1>
+    <section className="pagina pagina--ancha">
+      <h1 className="pagina__titulo">Colección</h1>
 
       <form className="filtros" onSubmit={alBuscar} noValidate>
         <Campo
@@ -145,25 +141,6 @@ export default function PaginaCatalogo() {
         </div>
 
         <div className="filtros__fila">
-          <div className="campo">
-            <label className="campo__etiqueta" htmlFor="categoria">
-              Categoría
-            </label>
-            <select
-              id="categoria"
-              className="campo__entrada"
-              value={categoria}
-              onChange={(e) => cambiarParametro('categoria', e.target.value)}
-            >
-              <option value="">Todas</option>
-              {listaCategorias.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.nombre}
-                </option>
-              ))}
-            </select>
-          </div>
-
           <div className="campo">
             <label className="campo__etiqueta" htmlFor="orden">
               Ordenar por
