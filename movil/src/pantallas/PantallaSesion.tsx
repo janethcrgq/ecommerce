@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { iniciarSesion } from '../servicios/tienda.ts';
 import { mensajeDeError } from '../servicios/api.ts';
 import type { Sesion } from '../tipos.ts';
@@ -40,57 +40,60 @@ export function PantallaSesion({ aviso, onEntrar }: Props) {
   }
 
   return (
-    <KeyboardAvoidingView style={estilos.pantalla} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View style={estilos.marca}>
-        <Text style={estilos.logo}>TIENDA{'\n'}EN LÍNEA</Text>
-        <Text style={comun.etiquetaSuave}>ALMACÉN · SURTIR PEDIDOS</Text>
-      </View>
-
-      <View style={estilos.formulario}>
-        {aviso && <Text style={comun.cuerpo}>{aviso}</Text>}
-
-        <View style={estilos.campo}>
-          <Text style={comun.etiquetaSuave} nativeID="etiquetaCorreo">CORREO</Text>
-          <TextInput
-            value={correo}
-            onChangeText={setCorreo}
-            style={estilos.entrada}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoComplete="email"
-            accessibilityLabelledBy="etiquetaCorreo"
-          />
+    <KeyboardAvoidingView style={estilos.envoltura} behavior="padding">
+      <ScrollView contentContainerStyle={estilos.pantalla} keyboardShouldPersistTaps="handled">
+        <View style={estilos.marca}>
+          <Text style={estilos.logo}>TIENDA{'\n'}EN LÍNEA</Text>
+          <Text style={comun.etiquetaSuave}>ALMACÉN · SURTIR PEDIDOS</Text>
         </View>
 
-        <View style={estilos.campo}>
-          <Text style={comun.etiquetaSuave} nativeID="etiquetaContrasenia">CONTRASEÑA</Text>
-          <TextInput
-            value={contrasenia}
-            onChangeText={setContrasenia}
-            style={estilos.entrada}
-            secureTextEntry
-            onSubmitEditing={entrar}
-            accessibilityLabelledBy="etiquetaContrasenia"
-          />
+        <View style={estilos.formulario}>
+          {aviso && <Text style={comun.cuerpo}>{aviso}</Text>}
+
+          <View style={estilos.campo}>
+            <Text style={comun.etiquetaSuave} nativeID="etiquetaCorreo">CORREO</Text>
+            <TextInput
+              value={correo}
+              onChangeText={setCorreo}
+              style={estilos.entrada}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoComplete="email"
+              accessibilityLabelledBy="etiquetaCorreo"
+            />
+          </View>
+
+          <View style={estilos.campo}>
+            <Text style={comun.etiquetaSuave} nativeID="etiquetaContrasenia">CONTRASEÑA</Text>
+            <TextInput
+              value={contrasenia}
+              onChangeText={setContrasenia}
+              style={estilos.entrada}
+              secureTextEntry
+              onSubmitEditing={entrar}
+              accessibilityLabelledBy="etiquetaContrasenia"
+            />
+          </View>
+
+          {error && <Text style={[comun.cuerpo, estilos.error]}>{error}</Text>}
+
+          <Pressable
+            onPress={entrar}
+            disabled={entrando}
+            style={[comun.boton, entrando && comun.botonDeshabilitado]}
+            accessibilityRole="button"
+          >
+            {entrando ? <ActivityIndicator color="#fff" /> : <Text style={comun.botonTexto}>ENTRAR</Text>}
+          </Pressable>
         </View>
-
-        {error && <Text style={[comun.cuerpo, estilos.error]}>{error}</Text>}
-
-        <Pressable
-          onPress={entrar}
-          disabled={entrando}
-          style={[comun.boton, entrando && comun.botonDeshabilitado]}
-          accessibilityRole="button"
-        >
-          {entrando ? <ActivityIndicator color="#fff" /> : <Text style={comun.botonTexto}>ENTRAR</Text>}
-        </Pressable>
-      </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const estilos = StyleSheet.create({
-  pantalla: { flex: 1, paddingHorizontal: 20, justifyContent: 'space-between', paddingTop: 40, paddingBottom: 24 },
+  envoltura: { flex: 1 },
+  pantalla: { flexGrow: 1, gap: 32, paddingHorizontal: 20, justifyContent: 'space-between', paddingTop: 40, paddingBottom: 24 },
   marca: { gap: 14 },
   logo: { fontFamily: 'serif', fontSize: 40, lineHeight: 40, color: colores.texto },
   formulario: { gap: 22 },

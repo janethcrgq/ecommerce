@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import type { BarcodeType } from 'expo-camera';
 import { useCamara } from '../hooks/useCamara.ts';
@@ -87,7 +87,7 @@ export function PantallaEnvio({ orden, onVolver, onEnviado }: Props) {
   const bloqueada = envio !== null;
 
   return (
-    <KeyboardAvoidingView style={estilos.pantalla} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={estilos.pantalla} behavior="padding">
       <Regresar texto={`PEDIDO ${orden.orden.id}`} onPress={onVolver} />
 
       <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
