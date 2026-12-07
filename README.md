@@ -113,30 +113,48 @@ ENTREGADO
 ---
 ## Tecnologías
 
-- TypeScript y Node.js
-- NestJS (servicio REST)
-- Prisma y MySQL (base de datos)
-- JWT y bcrypt (inicio de sesión y contraseñas)
-- class-validator (validación de lo que llega al servicio)
-- Swagger (documentación del servicio)
+| Parte | Tecnologías |
+|---|---|
+| Dominio y servicio | TypeScript, Node.js, NestJS, Prisma, MySQL, JWT, bcrypt, class-validator, Swagger |
+| Portal del cliente | React, TypeScript, Vite, React Router, axios |
+| Panel administrativo | Angular, TypeScript |
+| App móvil del almacén | React Native, Expo, expo-camera, expo-haptics, axios |
 
 ---
 
-## Cómo levantar el servicio desde cero
+## Estructura del proyecto
 
-### Requisitos
+```text
+ecommerce/
+├── src/              servicio NestJS: dominio, reglas, API REST y acceso a datos
+├── prisma/           esquema de la base de datos, migraciones y seed
+├── storefront/       portal del cliente (React)
+├── administracion/   panel administrativo (Angular)
+└── movil/            app del almacén para surtir pedidos (React Native + Expo)
+```
+
+Las tres aplicaciones usan el mismo servicio y la misma base de datos: lo que se hace en una se ve en las otras.
+
+---
+
+## Requisitos previos
 
 - Node.js 22 o más nuevo y npm
 - MySQL 8 corriendo en tu computadora
+- Para la app móvil: un celular con **Expo Go** (o un Android para instalar el APK) conectado a la **misma red WiFi** que la computadora
+- Para generar el APK: Android Studio (SDK de Android) y Java 17 o más nuevo
 
-### Pasos
+---
 
-1. Clonar el repositorio y entrar a la rama del servicio:
+## Cómo correr el proyecto
+
+### 1. El servicio (backend)
+
+1. Clonar el repositorio e instalar las dependencias:
 
 ```bash
 git clone https://github.com/janethcrgq/ecommerce.git
 cd ecommerce
-git checkout feat-servicio
 npm install
 ```
 
@@ -151,8 +169,8 @@ cp .env.example .env
 | `DATABASE_*` | Datos de conexión a MySQL |
 | `JWT_SECRET` | Llave con la que se firman las credenciales (inventa una larga) |
 | `JWT_EXPIRES_IN` | Cuánto dura la sesión, por ejemplo `1h` |
-| `PORT` | Puerto del servicio (por defecto 3000) |
-| `FRONTEND_ORIGIN` | Único origen que puede usar el servicio desde un navegador |
+| `PORT` | Puerto del servicio (`3001`; el portal, el panel y la app lo esperan ahí) |
+| `FRONTEND_ORIGIN` | Orígenes que pueden usar el servicio desde un navegador (el portal y el panel) |
 | `ALMACENAMIENTO` | `prisma` (base de datos real) o `memoria` (datos de prueba, sin base de datos) |
 
 El archivo `.env` nunca se sube al repositorio.
@@ -177,7 +195,7 @@ npm run db:seed
 npm run dev
 ```
 
-El servicio queda en `http://localhost:3000` y la documentación para probar cada endpoint en `http://localhost:3000/docs`.
+El servicio queda en `http://localhost:3001` y la documentación para probar cada endpoint en `http://localhost:3001/docs`.
 
 ### Usuarios de prueba (los crea el seed)
 
@@ -200,6 +218,89 @@ npm run test:dominio   # prueba las reglas del negocio sin base de datos
 npm run typecheck      # revisa los tipos de TypeScript
 npm run build          # compila el proyecto
 ```
+
+### 2. El portal del cliente
+
+Con el servicio prendido, en otra terminal:
+
+```bash
+cd storefront
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Abre `http://localhost:5173`. La dirección del servicio está en `storefront/.env` (`VITE_API_URL`). Más detalles en [storefront/README.md](storefront/README.md).
+
+### 3. El panel administrativo
+
+Con el servicio prendido, en otra terminal:
+
+```bash
+cd administracion
+npm install
+npm run start
+```
+
+Abre `http://localhost:4200` y entra con la cuenta de administrador. La dirección del servicio está en `administracion/src/app/api/config.ts`. Más detalles en [administracion/README.md](administracion/README.md).
+
+### 4. La app móvil del almacén
+
+La app es para la persona del almacén: ve los pedidos pagados (`PROCESANDO`), revisa cada prenda escaneando su etiqueta QR con la cámara, lee la guía de la paquetería y deja el pedido en `ENVIADO`. Si no se da permiso de la cámara, avisa y deja marcar las prendas y escribir la guía a mano.
+
+**Configurar la dirección del servicio.** En el celular `localhost` es el propio celular, así que va la IP de la computadora en la red WiFi:
+
+```bash
+cd movil
+npm install
+cp .env.ejemplo .env
+```
+
+En `movil/.env` cambia la IP por la de tu computadora (en Mac: `ipconfig getifaddr en0`; en Windows: `ipconfig`):
+
+```
+EXPO_PUBLIC_API_URL=http://192.168.X.X:3001
+```
+
+**Correr con Expo Go:**
+
+```bash
+npx expo start
+```
+
+Escanea el código QR con la app Expo Go y entra con `admin@tienda.mx` / `Admin123!`.
+
+**Etiquetas QR de las prendas.** Con el servicio prendido, genera una etiqueta por cada prenda (producto + talla + color) y una guía de prueba:
+
+```bash
+node etiquetas/generar.mjs http://localhost:3001
+```
+
+Abre `movil/etiquetas/etiquetas.html` en la computadora y escanéalas desde la app.
+
+**Instalar el APK (Android).** Descarga [app-release.apk](https://github.com/janethcrgq/ecommerce/releases/download/v1.0/app-release.apk) desde [Releases](https://github.com/janethcrgq/ecommerce/releases), ábrelo en el celular y permite instalar apps de esta fuente. El APK publicado apunta a la IP con la que se compiló; para usar otra, cambia el `.env` y vuelve a generarlo.
+
+**Generar el APK:**
+
+```bash
+cd movil
+npx expo prebuild --platform android
+cd android
+./gradlew assembleRelease
+```
+
+Queda en `movil/android/app/build/outputs/apk/release/app-release.apk`. La carpeta `android/`, el `.env` y cualquier llave de firma (`*.jks`, `*.keystore`) no se suben al repositorio.
+
+**Evidencias en un celular real:**
+
+| | | |
+|---|---|---|
+| ![Pedidos](movil/evidencias/01-pedidos.png) | ![Prenda correcta](movil/evidencias/02-prenda-correcta.png) | ![Prenda equivocada](movil/evidencias/03-prenda-equivocada.png) |
+| Pedidos por surtir | Prenda correcta | Prenda equivocada |
+| ![Guía](movil/evidencias/04-guia.png) | ![Enviado](movil/evidencias/05-enviado.png) | ![Sin permiso](movil/evidencias/06-sin-permiso-camara.png) |
+| Guía leída con la cámara | Pedido enviado | Sin permiso de cámara |
+| ![Permisos](movil/evidencias/07-androidmanifest-permisos.png) | ![Build](movil/evidencias/08-build-successful.png) | ![APK en Android](movil/evidencias/09-apk-android.jpeg) |
+| Permiso `CAMERA` en el AndroidManifest | APK generado (`BUILD SUCCESSFUL`) | APK instalado en Android |
 
 ---
 
@@ -242,9 +343,15 @@ En ella se encuentran el análisis del dominio, las entidades, las reglas de neg
 
 ## Repositorio
 
-Este repositorio será utilizado para concentrar el desarrollo del proyecto durante el curso.
+El proyecto completo está en la rama `main`. Cada avance se trabajó en su propia rama, que se conserva como historial:
 
-Conforme avance el desarrollo se irán incorporando las diferentes partes necesarias para completar la tienda en línea.
+| Rama | Avance |
+|---|---|
+| `feat-dominio` | 1 · El dominio y la arquitectura |
+| `feat-servicio` | 2 · El servicio central y la seguridad |
+| `feat-storefront` | 3 · El portal del cliente |
+| `feat-administracion` | 4 · El panel administrativo |
+| `feat-movil` | 5 · La aplicación móvil y el cierre |
 
 ---
 
