@@ -23,9 +23,11 @@ Sistema de comercio electrónico enfocado en la venta de ropa casual.
 
 ## Video de presentación
 
-En el siguiente video se presenta el proyecto, su dominio, las principales reglas de negocio y parte de su funcionamiento.
+En el siguiente video se presenta el sistema completo: el portal del cliente, el panel administrativo y la app móvil del almacén, siguiendo un pedido de principio a fin.
 
-[Ver video del proyecto en YouTube](https://youtu.be/As3NUS-Vl9o)
+[Ver video del proyecto en Google Drive](https://drive.google.com/drive/folders/1EbixX2iT1o-z2iji-mL3K5ur8nY7NhzV)
+
+Video del Avance 1 (dominio y reglas de negocio): [ver en YouTube](https://youtu.be/As3NUS-Vl9o)
 
 ---
 
